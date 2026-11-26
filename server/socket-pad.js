@@ -67,8 +67,8 @@ export default function creerGestionnairesPad ({
 
 	function temporiser (duree) {
 		return new Promise((resoudre) => {
-			const minuteur = setTimeout(resoudre, duree)
-			if (typeof minuteur.unref === 'function') minuteur.unref()
+			const chrono = setTimeout(resoudre, duree)
+			if (typeof chrono.unref === 'function') chrono.unref()
 		})
 	}
 

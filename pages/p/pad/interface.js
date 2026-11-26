@@ -90,9 +90,9 @@ export default {
 	},
 	annoncerMessage (texte) {
 		if (this.modaleDiaporama) {
-			clearTimeout(this.minuteurAnnonceDiapositive)
+			clearTimeout(this.chronoAnnonceDiapositive)
 			this.annonceDiapositive = ''
-			this.minuteurAnnonceDiapositive = setTimeout(() => {
+			this.chronoAnnonceDiapositive = setTimeout(() => {
 				this.annonceDiapositive = texte
 			}, 150)
 		} else {

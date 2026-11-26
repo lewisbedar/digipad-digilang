@@ -264,9 +264,9 @@ export default {
 		if (position > 0) {
 			texte = this.$t('libelleCible', { action: this.$t('capsulePosition', { position: position, total: blocs.length }), cible: texte })
 		}
-		clearTimeout(this.minuteurAnnonceDiapositive)
+		clearTimeout(this.chronoAnnonceDiapositive)
 		this.annonceDiapositive = ''
-		this.minuteurAnnonceDiapositive = setTimeout(() => {
+		this.chronoAnnonceDiapositive = setTimeout(() => {
 			this.annonceDiapositive = texte
 		}, 150)
 	},

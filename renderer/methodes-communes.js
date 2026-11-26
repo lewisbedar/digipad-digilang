@@ -9,9 +9,9 @@ export function allerAuContenu () {
 }
 
 export function annoncer (texte) {
-	clearTimeout(this.minuteurAnnonce)
+	clearTimeout(this.chronoAnnonce)
 	this.annonce = ''
-	this.minuteurAnnonce = setTimeout(() => {
+	this.chronoAnnonce = setTimeout(() => {
 		this.annonce = texte
 	}, 150)
 }

@@ -395,7 +395,7 @@ export default {
 		surveillancesFocusVisionneuse.get(iframe)?.()
 		const elementActif = document.activeElement
 		let elementFocus = elementActif && elementActif !== iframe && elementActif !== document.body ? elementActif : null
-		let minuteur
+		let chrono
 		const restaurer = () => {
 			if (!iframe.isConnected) {
 				arreter()
@@ -412,7 +412,7 @@ export default {
 			if (evenement.target !== iframe) elementFocus = evenement.target
 		}
 		const arreter = () => {
-			clearTimeout(minuteur)
+			clearTimeout(chrono)
 			window.removeEventListener('blur', gererPerteFocus)
 			document.removeEventListener('focusin', memoriserElementFocus, true)
 			document.removeEventListener('keydown', arreter, true)
@@ -423,7 +423,7 @@ export default {
 		document.addEventListener('focusin', memoriserElementFocus, true)
 		document.addEventListener('keydown', arreter, true)
 		document.addEventListener('pointerdown', arreter, true)
-		minuteur = setTimeout(arreter, 3000)
+		chrono = setTimeout(arreter, 3000)
 		surveillancesFocusVisionneuse.set(iframe, arreter)
 		restaurer()
 	},
