@@ -56,6 +56,9 @@ export default {
 			navigationDiapositive: false,
 			chronoRecherche: null,
 			annonceDeplacement: '',
+			titreTronque: false,
+			infobulleTitre: false,
+			texteTitre: '',
 			modale: '',
 			titreModale: '',
 			action: '',
@@ -163,6 +166,7 @@ export default {
 			hoteTeleversement: this.$pageContext.pageProps.hoteTeleversement,
 			userAgent: this.$pageContext.pageProps.userAgent,
 			langues: this.$pageContext.pageProps.langues,
+			nomsLangues: { fr: 'Français', es: 'Español', it: 'Italiano', eu: 'Euskaraz', de: 'Deutsch', en: 'English', hr: 'Hrvatski' },
 			identifiant: this.$pageContext.pageProps.identifiant,
 			nom: this.$pageContext.pageProps.nom,
 			statut: this.$pageContext.pageProps.statut,
@@ -329,6 +333,9 @@ export default {
 		}
 	},
 	watch: {
+		'pad.titre' () {
+			this.$nextTick(() => this.initialiserTitre())
+		},
 		emojis (type) {
 			document.querySelectorAll('[data-action="emojis"]').forEach((bouton) => {
 				bouton.setAttribute('aria-expanded', (type !== '' && bouton.closest('#' + type) !== null) ? 'true' : 'false')
@@ -401,6 +408,7 @@ export default {
 				})
 			} else {
 				this.requete = ''
+				this.$nextTick(() => this.initialiserTitre())
 			}
 		},
 		'pad.accesCommentaires' (acces) {
@@ -484,6 +492,7 @@ export default {
 		observer.observe({ type: 'navigation', buffered: true })
 	},
 	mounted () {
+		this.$nextTick(() => this.initialiserTitre())
 		document.getElementsByTagName('html')[0].setAttribute('lang', this.langue)
 
 		this.chargerImages('#pad', () => {
@@ -551,6 +560,11 @@ export default {
 
 	},
 	beforeUnmount () {
+		this.observateurTitre?.disconnect()
+		if (this.fermerInfobulleTitre) {
+			document.removeEventListener('click', this.fermerInfobulleTitre, false)
+			document.removeEventListener('keydown', this.fermerInfobulleTitre, false)
+		}
 		this.desactiverDefilementHorizontal()
 		this.$socket.off()
 		this.$socket.io.off('reconnect')
@@ -622,6 +636,37 @@ export default {
 		},
 		activerInput (id) {
 			document.querySelector('#' + id)?.click()
+		},
+		initialiserTitre () {
+			const titre = document.querySelector('#titre')
+			if (titre && typeof ResizeObserver !== 'undefined' && titre !== this.elementTitre) {
+				this.observateurTitre?.disconnect()
+				this.observateurTitre = new ResizeObserver(() => this.verifierTitre())
+				this.observateurTitre.observe(titre)
+				this.elementTitre = titre
+			}
+			if (!this.fermerInfobulleTitre) {
+				this.fermerInfobulleTitre = (event) => {
+					if (!this.infobulleTitre) return
+					if (event.type === 'keydown' ? event.key === 'Escape' : !event.target.closest('#titre, #infobulle-titre')) {
+						this.infobulleTitre = false
+					}
+				}
+				document.addEventListener('click', this.fermerInfobulleTitre, false)
+				document.addEventListener('keydown', this.fermerInfobulleTitre, false)
+			}
+			this.verifierTitre()
+		},
+		verifierTitre () {
+			const titre = document.querySelector('#titre')
+			this.texteTitre = titre ? titre.textContent.trim() : ''
+			this.titreTronque = titre ? titre.scrollWidth > titre.clientWidth + 1 : false
+			if (!this.titreTronque) {
+				this.infobulleTitre = false
+			}
+		},
+		basculerInfobulleTitre () {
+			this.infobulleTitre = this.titreTronque ? !this.infobulleTitre : false
 		},
 		gererRecherche () {
 			if (this.action !== 'organiser') {

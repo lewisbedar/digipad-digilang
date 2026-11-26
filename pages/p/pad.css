@@ -1822,3 +1822,41 @@
 		overflow: auto!important;
 	}
 }
+
+#titre.tronque {
+	cursor: pointer;
+}
+
+#infobulle-titre {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: calc(4rem + 10px);
+	right: 10px;
+	max-width: 1004px;
+	margin: 0 auto;
+	padding: 10px 14px;
+	border-radius: 8px;
+	background: #242f3d;
+	color: #fff;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0.5px;
+	text-align: left;
+	text-transform: none;
+	white-space: normal;
+	word-break: break-word;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+	z-index: 1001;
+	cursor: pointer;
+}
+
+#infobulle-titre:before {
+	content: '';
+	position: absolute;
+	top: -6px;
+	left: 60px;
+	border-width: 0 6px 6px;
+	border-style: solid;
+	border-color: transparent transparent #242f3d;
+}

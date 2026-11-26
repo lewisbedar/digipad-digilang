@@ -32,7 +32,8 @@ function genererHTML (pad, blocs, langue) {
 			<div id="app">
 				<main id="page" :class="pad.affichage">
 					<header v-if="!chargement">
-						<span id="titre">{{ pad.titre }}</span>
+						<span id="titre" :class="{'tronque': titreTronque}" :title="titreTronque ? texteTitre : null" @click="basculerInfobulleTitre">{{ pad.titre }}</span>
+						<div id="infobulle-titre" aria-hidden="true" v-if="infobulleTitre" @click="infobulleTitre = false">{{ texteTitre }}</div>
 					</header>
 
 					<div id="pad" :class="{'fond-personnalise': pad.fond.substring(0, 1) !== '#' && !pad.fond.includes('/img/') && (!pad.hasOwnProperty('fondRepete') || pad.fondRepete === 'desactive'), 'fond-personnalise-repete': pad.fond.substring(0, 1) !== '#' && !pad.fond.includes('/img/') && pad.hasOwnProperty('fondRepete') && pad.fondRepete === 'active'}" :style="definirFond(pad.fond)" v-if="!chargement">
@@ -192,6 +193,9 @@ function genererHTML (pad, blocs, langue) {
 					el: '#app',
 					data: {
 						chargement: true,
+						titreTronque: false,
+						infobulleTitre: false,
+						texteTitre: '',
 						modaleCommentaires: false,
 						pad: ` + JSON.stringify(pad).replace(/<\//g, '<\\/') + `,
 						blocs: ` + JSON.stringify(blocs).replace(/<\//g, '<\\/') + `,
@@ -238,6 +242,7 @@ function genererHTML (pad, blocs, langue) {
 						this.noms = noms
 						document.title = this.pad.titre + ' - Digipad by La Digitale'
 						this.chargement = false
+						this.$nextTick(() => this.initialiserTitre())
 						if (this.pad.affichage === 'colonnes') {
 							this.$nextTick(() => {
 								this.activerDefilementHorizontal()
@@ -246,10 +251,46 @@ function genererHTML (pad, blocs, langue) {
 						document.addEventListener('keydown', this.gererClavier, false)
 					},
 					beforeDestroy () {
+						this.observateurTitre?.disconnect()
+						if (this.fermerInfobulleTitre) {
+							document.removeEventListener('click', this.fermerInfobulleTitre, false)
+							document.removeEventListener('keydown', this.fermerInfobulleTitre, false)
+						}
 						this.desactiverDefilementHorizontal()
 						document.removeEventListener('keydown', this.gererClavier, false)
 					},
 					methods: {
+						initialiserTitre () {
+							const titre = document.querySelector('#titre')
+							if (titre && typeof ResizeObserver !== 'undefined' && titre !== this.elementTitre) {
+								this.observateurTitre?.disconnect()
+								this.observateurTitre = new ResizeObserver(() => this.verifierTitre())
+								this.observateurTitre.observe(titre)
+								this.elementTitre = titre
+							}
+							if (!this.fermerInfobulleTitre) {
+								this.fermerInfobulleTitre = (event) => {
+									if (!this.infobulleTitre) return
+									if (event.type === 'keydown' ? event.key === 'Escape' : !event.target.closest('#titre, #infobulle-titre')) {
+										this.infobulleTitre = false
+									}
+								}
+								document.addEventListener('click', this.fermerInfobulleTitre, false)
+								document.addEventListener('keydown', this.fermerInfobulleTitre, false)
+							}
+							this.verifierTitre()
+						},
+						verifierTitre () {
+							const titre = document.querySelector('#titre')
+							this.texteTitre = titre ? titre.textContent.trim() : ''
+							this.titreTronque = titre ? titre.scrollWidth > titre.clientWidth + 1 : false
+							if (!this.titreTronque) {
+								this.infobulleTitre = false
+							}
+						},
+						basculerInfobulleTitre () {
+							this.infobulleTitre = this.titreTronque ? !this.infobulleTitre : false
+						},
 						ouvrirModaleCommentaires (bloc) {
 							let commentaires = []
 							let titre = ''
