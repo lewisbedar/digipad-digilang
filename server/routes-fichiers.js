@@ -566,6 +566,35 @@ export default function enregistrerRoutesFichiers ({
 		}
 	})
 
+	app.post('/api/creer-etherpad', async (req, res) => {
+		if (etat.maintenance === true) return res.status(503).send('maintenance')
+		try {
+			const padID = req.body.padID
+			const pad = req.body.pad
+			const token = req.body.token
+			const identifiant = req.session.identifiant
+			if (!padID || typeof padID !== 'string' || !/^[\w-]+$/.test(padID)) return res.status(500).send('erreur')
+			if (!identifiant || !pad || !token) return res.status(401).send('non_connecte')
+			if (padID.indexOf('pad-' + pad + '-') !== 0) return res.status(403).send('non_autorise')
+			let donneesPad = await db.HGETALL('pads:' + pad)
+			donneesPad = donneesPad ? { ...donneesPad } : {}
+			if (!donneesPad.hasOwnProperty('token') || donneesPad.token !== token) return res.status(403).send('non_autorise')
+			const admin = await verifierAdmin(pad, donneesPad, req.session)
+			if (donneesPad.contributions === 'fermees' && !admin) return res.status(403).send('non_autorise')
+			if (etherpad && etherpad !== '' && etherpadApi && etherpadApi !== '') {
+				const reponse = await axios.get(etherpad + '/api/1/createPad?apikey=' + etherpadApi + '&padID=' + encodeURIComponent(padID), { timeout: 5000 })
+				if (reponse.data && reponse.data.code !== 0 && !/already exist/i.test(reponse.data.message || '')) {
+					console.error('Etherpad createPad : ' + (reponse.data.message || 'réponse inattendue'))
+					return res.status(500).send('erreur')
+				}
+			}
+			res.status(200).send('etherpad_cree')
+		} catch (err) {
+			console.error(err.stack)
+			res.status(500).send('erreur')
+		}
+	})
+
 	app.post('/api/supprimer-etherpad', async (req, res) => {
 		if (etat.maintenance === true) return res.status(503).send('maintenance')
 		try {

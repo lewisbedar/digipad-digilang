@@ -703,9 +703,17 @@ export default {
 		this.resultats = {}
 		this.chargementVignette = false
 	},
-	ajouterDocument () {
+	async ajouterDocument () {
 		this.chargementLien = true
-		this.lien = this.etherpad + '/p/pad-' + this.pad.id + '-' + Math.random().toString(16).slice(2)
+		const lien = this.etherpad + '/p/pad-' + this.pad.id + '-' + Math.random().toString(16).slice(2)
+		try {
+			await axios.post(this.hote + '/api/creer-etherpad', { padID: lien.replace(this.etherpad + '/p/', ''), pad: this.pad.id, token: this.pad.token })
+		} catch (err) {
+			this.chargementLien = false
+			this.message = this.definirMessageErreur(err)
+			return
+		}
+		this.lien = lien
 		this.iframe = this.lien
 		this.$nextTick(() => {
 			this.media = this.lien
