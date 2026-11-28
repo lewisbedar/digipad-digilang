@@ -1202,24 +1202,41 @@ export default function creerFonctions ({
 		})
 	}
 
-	const dureeUrlAffichage = { validite: 3600, cache: 2400 }
+	const dureeUrlAffichage = { validite: 46800, tranche: 43200, cache: 2400 }
+	const dureeUrlTelechargement = { validite: 3600, cache: 2400 }
 	const variationCacheUrl = 300
 	const typesSansFichier = ['embed', 'lien', 'lien-image']
 	const typesMediaDiffere = ['pdf', 'office', 'document']
 	const tailleLotSignature = 50
 
-	function definirCleCacheUrl (cle, { telechargement = false, duree = dureeUrlAffichage } = {}) {
-		return 'url-signee-s3:' + (telechargement ? 'telechargement:' : '') + duree.validite + ':' + cle
+	function definirDureeUrl ({ telechargement = false, duree } = {}) {
+		return duree || (telechargement ? dureeUrlTelechargement : dureeUrlAffichage)
+	}
+
+	function definirDebutTrancheUrl (duree) {
+		return Math.floor(Date.now() / 1000 / duree.tranche) * duree.tranche
+	}
+
+	function definirCleCacheUrl (cle, options = {}) {
+		return 'url-signee-s3:' + (options.telechargement ? 'telechargement:' : '') + definirDureeUrl(options).validite + ':' + cle
 	}
 
 	function definirExpirationCacheUrl (duree = dureeUrlAffichage) {
-		return Math.max(1, duree.cache - Math.floor(Math.random() * variationCacheUrl))
+		const expiration = duree.cache - Math.floor(Math.random() * variationCacheUrl)
+		if (!duree.tranche) return Math.max(1, expiration)
+		return Math.max(1, Math.min(expiration, definirDebutTrancheUrl(duree) + duree.tranche - Math.floor(Date.now() / 1000)))
 	}
 
-	async function signerUrlS3 (cle, { telechargement = false, duree = dureeUrlAffichage } = {}) {
+	async function signerUrlS3 (cle, options = {}) {
+		const duree = definirDureeUrl(options)
 		const parametres = { Bucket: bucket, Key: cle }
-		if (telechargement) parametres.ResponseContentDisposition = 'attachment; filename="' + path.basename(cle).replace(/[^\w.-]/g, '_') + '"'
-		return getSignedUrl(s3Client, new GetObjectCommand(parametres), { expiresIn: duree.validite })
+		if (options.telechargement) parametres.ResponseContentDisposition = 'attachment; filename="' + path.basename(cle).replace(/[^\w.-]/g, '_') + '"'
+		const optionsSignature = { expiresIn: duree.validite }
+		if (duree.tranche) {
+			optionsSignature.signingDate = new Date(definirDebutTrancheUrl(duree) * 1000)
+			parametres.ResponseCacheControl = 'private, max-age=' + duree.validite
+		}
+		return getSignedUrl(s3Client, new GetObjectCommand(parametres), optionsSignature)
 	}
 
 	const signaturesEnCours = new Map()
@@ -1233,7 +1250,8 @@ export default function creerFonctions ({
 	}
 
 	async function obtenirUrlSigneeS3 (cle, options = {}) {
-		const { duree = dureeUrlAffichage, sansCache = false } = options
+		const duree = definirDureeUrl(options)
+		const { sansCache = false } = options
 		const cleCache = definirCleCacheUrl(cle, options)
 		if (!sansCache) {
 			const urlCachee = await db.GET(cleCache).catch(() => null)
@@ -1379,15 +1397,24 @@ export default function creerFonctions ({
 		return typeof lienPublicS3 === 'string' && lienPublicS3 !== '' && vignette.startsWith(lienPublicS3)
 	}
 
+	const typesContenuS3 = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', pdf: 'application/pdf' }
+
+	function definirMetadonneesS3 (cle, acces) {
+		return {
+			ContentType: typesContenuS3[path.extname(cle).substring(1).toLowerCase()] || 'application/octet-stream',
+			CacheControl: (acces === 'public' ? 'public' : 'private') + ', max-age=31536000, immutable'
+		}
+	}
+
 	// ACL posée à l'écriture : public-read pour les fichiers temp et pour les pads publics (privé pour les pads privés et en accès protégé)
 	function definirParametresTeleverserS3 (cle, buffer, acces) {
-		const parametres = { Bucket: bucket, Key: cle, Body: buffer }
+		const parametres = { Bucket: bucket, Key: cle, Body: buffer, ...definirMetadonneesS3(cle, acces) }
 		if (cle.startsWith('temp/') || acces === 'public') parametres.ACL = 'public-read'
 		return parametres
 	}
 
 	function definirParametresCopierS3 (cle, source, acces) {
-		const parametres = { Bucket: bucket, Key: cle, CopySource: source }
+		const parametres = { Bucket: bucket, Key: cle, CopySource: source, MetadataDirective: 'REPLACE', ...definirMetadonneesS3(cle, acces) }
 		if (acces === 'public') parametres.ACL = 'public-read'
 		return parametres
 	}
