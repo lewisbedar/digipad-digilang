@@ -508,7 +508,7 @@ export default function enregistrerRoutesFichiers ({
 		} catch {
 			return null
 		}
-		if (!adresses.length || adresses.some((a) => verifierHoteBloque(a.address))) return null
+		if (!adresses.length || (hote !== 'localhost' && adresses.some((a) => verifierHoteBloque(a.address)))) return null
 		const lookupEpingle = (nom, options, callback) => {
 			if (options && options.all) {
 				callback(null, adresses.map((a) => ({ address: a.address, family: a.family })))
