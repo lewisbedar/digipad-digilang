@@ -2,6 +2,7 @@ import path from 'path'
 import fs from 'fs-extra'
 import { fileURLToPath } from 'url'
 import axios from 'axios'
+import net from 'net'
 import v from 'voca'
 import bcrypt from 'bcrypt'
 import { ZipArchive } from 'archiver'
@@ -1903,28 +1904,48 @@ export default function creerFonctions ({
 		return false
 	}
 
+	const plagesBloquees = new net.BlockList()
+	for (const [adresse, prefixe] of [
+		['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12],
+		['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15],
+		['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
+		['64:ff9b:1::', 48], ['100::', 64], ['2001::', 32], ['2001:db8::', 32], ['fc00::', 7], ['fe80::', 10], ['fec0::', 10], ['ff00::', 8]
+	]) {
+		plagesBloquees.addSubnet(adresse, prefixe, net.isIPv6(adresse) ? 'ipv6' : 'ipv4')
+	}
+
+	function extraireIPv4Integree (adresse) {
+		let a = adresse
+		const quad = a.match(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/)
+		if (quad) {
+			const o = quad.slice(1).map(Number)
+			a = a.slice(0, -quad[0].length) + ((o[0] << 8) | o[1]).toString(16) + ':' + ((o[2] << 8) | o[3]).toString(16)
+		}
+		const [gauche, droite] = a.split('::')
+		const groupesGauche = gauche ? gauche.split(':') : []
+		const groupesDroite = droite ? droite.split(':') : []
+		const groupes = droite === undefined ? groupesGauche : [...groupesGauche, ...Array(8 - groupesGauche.length - groupesDroite.length).fill('0'), ...groupesDroite]
+		const g = groupes.map((x) => parseInt(x, 16))
+		const versIPv4 = (haut, bas) => [haut >> 8, haut & 0xff, bas >> 8, bas & 0xff].join('.')
+		if (g.slice(0, 5).every((x) => x === 0) && (g[5] === 0 || g[5] === 0xffff)) return versIPv4(g[6], g[7])
+		if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) return versIPv4(g[6], g[7])
+		if (g[0] === 0x2002) return versIPv4(g[1], g[2])
+		return null
+	}
+
 	function verifierHoteBloque (hote) {
+		if (!hote || typeof hote !== 'string') return true
 		let h = hote.toLowerCase().trim()
 		if (h.startsWith('[') && h.endsWith(']')) h = h.slice(1, -1)
-		const bloques = ['0.0.0.0', '::', '::1', '::ffff:127.0.0.1', '0:0:0:0:0:0:0:1', '169.254.169.254']
-		if (production) {
-			bloques.push('localhost', '127.0.0.1')
+		h = h.split('%')[0]
+		if (h.endsWith('.')) h = h.slice(0, -1)
+		if (production && (h === 'localhost' || h.endsWith('.localhost'))) return true
+		const version = net.isIP(h)
+		if (version === 4) return plagesBloquees.check(h, 'ipv4')
+		if (version === 6) {
+			const ipv4 = extraireIPv4Integree(h)
+			return ipv4 ? plagesBloquees.check(ipv4, 'ipv4') : plagesBloquees.check(h, 'ipv6')
 		}
-		if (bloques.includes(h)) return true
-		// Plages IPv4 privées
-		if (/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return true
-		// IPv4-mapped IPv6 vers plages privées, notation décimale pointée (::ffff:10.x, ::ffff:127.x, ::ffff:169.254.x, ::ffff:192.168.x, ::ffff:172.16-31.x)
-		if (/^::ffff:(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return true
-		// IPv4-mapped IPv6 vers plages privées, notation hexadécimale compressée (ex : ::ffff:7f00:1 pour 127.0.0.1)
-		const correspondanceHex = h.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/)
-		if (correspondanceHex) {
-			const valeur = (parseInt(correspondanceHex[1], 16) << 16) + parseInt(correspondanceHex[2], 16)
-			const octet1 = (valeur >>> 24) & 0xff
-			const octet2 = (valeur >>> 16) & 0xff
-			if (octet1 === 127 || octet1 === 10 || octet1 === 169 && octet2 === 254 || octet1 === 192 && octet2 === 168 || (octet1 === 172 && octet2 >= 16 && octet2 <= 31)) return true
-		}
-		// IPv6 link-local (fe80::/10) et unique-local (fc00::/7)
-		if (/^(fe[89ab][0-9a-f]|f[cd][0-9a-f]{2}):/i.test(h)) return true
 		return false
 	}
 

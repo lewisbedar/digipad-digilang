@@ -1,6 +1,7 @@
 import path from 'path'
 import fs from 'fs-extra'
 import axios from 'axios'
+import dns from 'dns'
 import Busboy from 'busboy'
 import sharp from 'sharp'
 import gm from 'gm'
@@ -497,6 +498,49 @@ export default function enregistrerRoutesFichiers ({
 		req.pipe(busboy)
 	})
 
+	async function recupererPageExterne (url, redirectionsRestantes = 3) {
+		if (!['http:', 'https:'].includes(url.protocol) || url.username !== '' || url.password !== '') return null
+		const hote = url.hostname.replace(/^\[|\]$/g, '')
+		if (verifierHoteBloque(hote)) return null
+		let adresses
+		try {
+			adresses = await dns.promises.lookup(hote, { all: true, verbatim: true })
+		} catch {
+			return null
+		}
+		if (!adresses.length || adresses.some((a) => verifierHoteBloque(a.address))) return null
+		const lookupEpingle = (nom, options, callback) => {
+			if (options && options.all) {
+				callback(null, adresses.map((a) => ({ address: a.address, family: a.family })))
+			} else {
+				callback(null, adresses[0].address, adresses[0].family)
+			}
+		}
+		let reponse
+		try {
+			reponse = await axios.get(url.href, {
+				responseType: 'document',
+				timeout: 5000,
+				maxContentLength: 2 * 1024 * 1024,
+				maxRedirects: 0,
+				proxy: false,
+				lookup: lookupEpingle,
+				validateStatus: (statut) => statut >= 200 && statut < 400
+			})
+		} catch {
+			return null
+		}
+		if (reponse.status < 300) return { reponse, url }
+		if (redirectionsRestantes <= 0 || typeof reponse.headers.location !== 'string') return null
+		let urlSuivante
+		try {
+			urlSuivante = new URL(reponse.headers.location, url)
+		} catch {
+			return null
+		}
+		return recupererPageExterne(urlSuivante, redirectionsRestantes - 1)
+	}
+
 	app.post('/api/recuperer-icone', async (req, res) => {
 		if (etat.maintenance === true) return res.status(503).send('maintenance')
 		const identifiant = req.session.identifiant
@@ -512,20 +556,11 @@ export default function enregistrerRoutesFichiers ({
 		} catch {
 			return res.status(500).send('erreur')
 		}
-		if (urlIcone.username !== '' || urlIcone.password !== '') return res.status(500).send('erreur')
-		if (verifierHoteBloque(urlIcone.hostname)) return res.status(500).send('erreur')
-		const origineIcone = urlIcone.origin
 		try {
-			const reponse = await axios.get(urlIcone.href, {
-				responseType: 'document',
-				timeout: 5000,
-				maxContentLength: 2 * 1024 * 1024,
-				beforeRedirect: (options) => {
-					if (!['http:', 'https:'].includes(options.protocol) || verifierHoteBloque(options.hostname)) {
-						throw new Error('hote_bloque')
-					}
-				}
-			})
+			const resultat = await recupererPageExterne(urlIcone)
+			if (!resultat) return res.status(500).send('erreur')
+			const { reponse } = resultat
+			const origineIcone = resultat.url.origin
 			if (reponse && reponse.hasOwnProperty('data')) {
 				const $ = cheerio.load(reponse.data)
 				const recupererTaille = (el) => {
