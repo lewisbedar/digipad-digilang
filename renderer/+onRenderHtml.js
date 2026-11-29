@@ -28,6 +28,14 @@ async function render (pageContext) {
 	if (pageContext && pageContext.hasOwnProperty('pageProps') && pageContext.pageProps.hasOwnProperty('langue')) {
 		langue = pageContext.pageProps.langue
 	}
+	let manifeste = '/manifest.json'
+	let titreApplication = 'Digipad'
+	if (pageContext && pageContext.hasOwnProperty('pageProps') && typeof pageContext.pageProps.manifeste === 'string') {
+		manifeste = pageContext.pageProps.manifeste
+	}
+	if (pageContext && pageContext.hasOwnProperty('pageProps') && typeof pageContext.pageProps.titreApplication === 'string' && pageContext.pageProps.titreApplication.trim() !== '') {
+		titreApplication = pageContext.pageProps.titreApplication.trim().substring(0, 50)
+	}
 	if (!locales.hasOwnProperty(langue)) {
 		langue = langueParDefaut
 	}
@@ -57,7 +65,7 @@ async function render (pageContext) {
 				<meta name="theme-color" content="#00ced1">
 				<meta name="apple-mobile-web-app-capable" content="yes">
 				<meta name="apple-mobile-web-app-status-bar-style" content="default">
-				<meta name="apple-mobile-web-app-title" content="Digipad">
+				<meta name="apple-mobile-web-app-title" content="${titreApplication}">
 				<meta property="og:title" content="${titre}">
 				<meta property="og:description" content="Une application en ligne pour créer des murs multimédias collaboratifs proposée par La Digitale">
 				<meta property="og:type" content="website">
@@ -67,7 +75,7 @@ async function render (pageContext) {
 				<title>${titre}</title>
 				<link rel="icon" type="image/png" href="/img/favicon.png">
 				<link rel="apple-touch-icon" href="/img/icones/apple-touch-icon.png">
-				<link rel="manifest" href="/manifest.json">
+				<link rel="manifest" href="${manifeste}">
 				${umami}
 			</head>
 			<body>

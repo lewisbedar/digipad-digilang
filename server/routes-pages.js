@@ -309,6 +309,31 @@ export default function enregistrerRoutesPages ({
 		}
 	})
 
+	app.get('/p/:id/:token/manifest.json', (req, res) => {
+		const id = req.params.id
+		const token = req.params.token
+		if (!verifierIdentifiantPad(id) || !/^[\w-]{1,100}$/.test(token)) return res.status(404).end()
+		const lien = '/p/' + id + '/' + token
+		res.type('application/manifest+json; charset=utf-8')
+		res.setHeader('Cache-Control', 'public, max-age=86400')
+		res.status(200).send(JSON.stringify({
+			id: lien,
+			name: 'Digipad',
+			short_name: 'Digipad',
+			start_url: lien,
+			scope: '/',
+			display: 'standalone',
+			background_color: '#ffffff',
+			theme_color: '#00ced1',
+			icons: [
+				{ src: '/img/icones/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+				{ src: '/img/icones/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+				{ src: '/img/icones/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+				{ src: '/img/icones/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+			]
+		}))
+	})
+
 	app.get('/p/:id/:token/rss', async (req, res) => {
 		if (etat.maintenance === true) return res.redirect(302, '/maintenance')
 		try {

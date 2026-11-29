@@ -41,10 +41,12 @@ function onBeforeRender (pageContext) {
 			const blocs = donneesPad.blocs
 			const activite = donneesPad.activite
 			const titre = pad.titre + ' - Digipad by La Digitale'
+			const manifeste = '/p/' + pad.id + '/' + pad.token + '/manifest.json'
+			const titreApplication = pad.titre
 			if (!admin) {
 				pads = []
 			}
-			pageProps = { urlOriginal, params, hote, hoteTeleversement, userAgent, langues, identifiant, nom, langue, statut, pads, pad, blocs, activite, titre }
+			pageProps = { urlOriginal, params, hote, hoteTeleversement, userAgent, langues, identifiant, nom, langue, statut, pads, pad, blocs, activite, titre, manifeste, titreApplication }
 		}
 	}
 	return {
