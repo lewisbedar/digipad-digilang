@@ -554,5 +554,17 @@
 	"aucuneEvaluationCapsule": "Ninguna evaluación",
 	"telechargerPdfLecteurEcran": "Descargar el PDF, recomendado para la lectura con un lector de pantalla",
 	"evaluationEnregistree": "Su evaluación ha sido guardada.",
-	"evaluationSupprimee": "Su evaluación ha sido eliminada."
+	"evaluationSupprimee": "Su evaluación ha sido eliminada.",
+	"insererActiviteDigilang": "Insertar una actividad de DigiLang",
+	"activitesDigilang": "Mis actividades de DigiLang",
+	"activitesDigilangConnexion": "Inicie sesión en DigiLang en este navegador para ver sus actividades.",
+	"seConnecterDigilang": "Iniciar sesión en DigiLang",
+	"activitesDigilangIndisponibles": "La lista de sus actividades no está disponible por el momento.",
+	"rechercherActivite": "Buscar una actividad",
+	"aucuneActiviteDigilang": "Todavía no tiene ninguna actividad de DigiLang.",
+	"aucuneActiviteTrouvee": "Ninguna actividad coincide.",
+	"activiteFermee": "Cerrada para los alumnos",
+	"retourActivites": "Volver",
+	"actualiserActivites": "Actualizar",
+	"creditDigipad": "Funciona con Digipad, software libre (AGPL) de"
 }

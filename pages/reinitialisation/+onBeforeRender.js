@@ -8,7 +8,7 @@ function onBeforeRender (pageContext) {
 	const hote = pageContext.hote
 	const langues = pageContext.langues
 	const langue = pageContext.langue
-	const titre = 'Réinitialisation du mot de passe - Digipad by La Digitale'
+	const titre = 'Réinitialisation du mot de passe - DigiLang'
 	const pageProps = { urlOriginal, params, code, lienValide, hote, langues, langue, titre }
 	return {
 		pageContext: {

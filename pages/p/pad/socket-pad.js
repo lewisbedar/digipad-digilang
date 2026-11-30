@@ -12,7 +12,7 @@ export default {
 		})
 		this.$socket.on('modifiertitre', (titre, identifiant) => {
 			this.pad.titre = titre
-			document.title = titre + ' - Digipad by La Digitale'
+			document.title = titre + ' - DigiLang'
 			this.chargement = false
 			if (this.admin && this.identifiant === identifiant) {
 				this.notification = this.$t('titrePadModifie')

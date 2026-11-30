@@ -6,7 +6,7 @@ function onBeforeRender (pageContext) {
 	const hote = pageContext.hote
 	const langues = pageContext.langues
 	const langue = pageContext.langue
-	const titre = 'Activation - Digipad by La Digitale'
+	const titre = 'Activation - Board DigiLang'
 	const pageProps = { urlOriginal, params, hote, langues, langue, titre }
 	return {
 		pageContext: {

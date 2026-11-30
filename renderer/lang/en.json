@@ -554,5 +554,17 @@
 	"aucuneEvaluationCapsule": "No reviews",
 	"telechargerPdfLecteurEcran": "Download the PDF, recommended when using a screen reader",
 	"evaluationEnregistree": "Your review has been saved.",
-	"evaluationSupprimee": "Your review has been deleted."
+	"evaluationSupprimee": "Your review has been deleted.",
+	"insererActiviteDigilang": "Insert a DigiLang activity",
+	"activitesDigilang": "My DigiLang activities",
+	"activitesDigilangConnexion": "Sign in to DigiLang in this browser to see your activities.",
+	"seConnecterDigilang": "Sign in to DigiLang",
+	"activitesDigilangIndisponibles": "Your activities list is not available right now.",
+	"rechercherActivite": "Search for an activity",
+	"aucuneActiviteDigilang": "You do not have any DigiLang activity yet.",
+	"aucuneActiviteTrouvee": "No activity matches.",
+	"activiteFermee": "Closed to students",
+	"retourActivites": "Back",
+	"actualiserActivites": "Refresh",
+	"creditDigipad": "Powered by Digipad, free software (AGPL) by"
 }

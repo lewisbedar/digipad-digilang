@@ -208,7 +208,7 @@ export default {
 				if (champ === null) {
 					return
 				}
-				champ.value = couleurActuelle !== '' ? couleurActuelle : '#001d1d'
+				champ.value = couleurActuelle !== '' ? couleurActuelle : '#1f2937'
 				this.ouvrirSelecteurCouleur(champ)
 			} },
 			{ name: 'lien', shortcut: 'k', title: this.$t('lien'), icon: '<i class="material-icons" aria-hidden="true">link</i>', result: () => {

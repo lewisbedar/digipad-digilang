@@ -554,5 +554,17 @@
 	"aucuneEvaluationCapsule": "Nema ocjena",
 	"telechargerPdfLecteurEcran": "Preuzmite PDF, preporučeno za čitanje pomoću čitača zaslona",
 	"evaluationEnregistree": "Vaša recenzija je spremljena.",
-	"evaluationSupprimee": "Vaša recenzija je izbrisana."
+	"evaluationSupprimee": "Vaša recenzija je izbrisana.",
+	"insererActiviteDigilang": "Umetni DigiLang aktivnost",
+	"activitesDigilang": "Moje DigiLang aktivnosti",
+	"activitesDigilangConnexion": "Prijavite se na DigiLang u ovom pregledniku kako biste vidjeli svoje aktivnosti.",
+	"seConnecterDigilang": "Prijava na DigiLang",
+	"activitesDigilangIndisponibles": "Popis vaših aktivnosti trenutno nije dostupan.",
+	"rechercherActivite": "Traži aktivnost",
+	"aucuneActiviteDigilang": "Još nemate nijednu DigiLang aktivnost.",
+	"aucuneActiviteTrouvee": "Nijedna aktivnost ne odgovara.",
+	"activiteFermee": "Zatvoreno za učenike",
+	"retourActivites": "Natrag",
+	"actualiserActivites": "Osvježi",
+	"creditDigipad": "Pokreće Digipad, slobodni softver (AGPL) organizacije"
 }

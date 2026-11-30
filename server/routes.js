@@ -1,3 +1,4 @@
+import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import express from 'express'
@@ -72,10 +73,16 @@ export default async function initialiserRoutes ({
 	app.set('trust proxy', trustProxy)
 	app.use(cors({ 'origin': domainesAutorises }))
 
+	// DigiLang : la page du mur lit la liste des activités de l'enseignant (bouton « Insérer une activité DigiLang »).
+	let origineDigilang = null
+	try {
+		origineDigilang = process.env.VITE_DIGILANG_URL ? new URL(process.env.VITE_DIGILANG_URL).origin : null
+	} catch {}
+
 	const politiqueSecuriteApplication = helmet.contentSecurityPolicy({
 		directives: {
 			'default-src': ['\'self\'', 'https:'],
-			'connect-src': ['\'self\'', hoteWs, hoteVite, hoteTeleversement, 'https://pixabay.com', 'https://noembed.com', ...(etherpad ? [etherpad] : []), ...(domaineUmami ? [domaineUmami] : []), ...(domaineMatomo ? [domaineMatomo] : []), ...(Array.isArray(originesS3) ? originesS3 : [])],
+			'connect-src': ['\'self\'', hoteWs, hoteVite, hoteTeleversement, 'https://pixabay.com', 'https://noembed.com', ...(etherpad ? [etherpad] : []), ...(origineDigilang ? [origineDigilang] : []), ...(domaineUmami ? [domaineUmami] : []), ...(domaineMatomo ? [domaineMatomo] : []), ...(Array.isArray(originesS3) ? originesS3 : [])],
 			'script-src': scriptSrc,
 			'media-src': ['\'self\'', 'https:', 'data:', 'blob:'],
 			'worker-src': ['\'self\'', 'https:', 'data:', 'blob:'],
@@ -235,6 +242,13 @@ export default async function initialiserRoutes ({
 		const sirv = (await import('sirv')).default
 		app.use(sirv(`${root}/dist/client`))
 	}
+
+	// DigiLang : la version de Digipad en place, lue par le poste de commandement (avant la session : aucun cookie créé).
+	const versionDigipad = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version
+	app.get('/version', (req, res) => {
+		res.set('Cache-Control', 'no-store')
+		res.json({ version: versionDigipad })
+	})
 
 	app.use(express.json({ limit: '10mb' }))
 	app.use(sessionMiddleware)

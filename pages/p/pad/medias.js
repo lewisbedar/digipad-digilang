@@ -462,6 +462,44 @@ export default {
 			audioContext.close()
 		}
 	},
+	async ouvrirActivitesDigilang () {
+		this.panneauActivites = true
+		this.rechercheActivite = ''
+		await this.chargerActivitesDigilang()
+	},
+	fermerActivitesDigilang () {
+		this.panneauActivites = false
+		this.erreurActivites = ''
+	},
+	async chargerActivitesDigilang () {
+		this.chargementActivites = true
+		this.erreurActivites = ''
+		try {
+			const reponse = await axios.get(this.digilang + '/api/mur/activites', { withCredentials: true })
+			this.activitesDigilang = Array.isArray(reponse.data.activities) ? reponse.data.activities : []
+		} catch (erreur) {
+			this.activitesDigilang = []
+			this.erreurActivites = (erreur.response && erreur.response.status === 401) ? 'connexion' : 'indisponible'
+		}
+		this.chargementActivites = false
+	},
+	insererActiviteDigilang (activite) {
+		// Même résultat qu'un lien intégré : la page élève de l'activité s'affiche dans la capsule (sans interroger noembed.com).
+		const adresse = this.digilang + '/s/' + encodeURIComponent(activite.url.split('/s/').pop())
+		this.lien = adresse
+		this.iframe = adresse
+		this.$nextTick(() => {
+			this.media = adresse
+			this.source = 'digilang'
+			this.type = 'embed'
+			this.vignette = '/img/digilang.png'
+			this.vignetteDefaut = '/img/digilang.png'
+			if (this.titre.trim() === '') {
+				this.titre = activite.title.substring(0, 96)
+			}
+			this.panneauActivites = false
+		})
+	},
 	async ajouterLien () {
 		if (this.lien !== '') {
 			const regexIframe = /<iframe(.+)<\/iframe>/
@@ -688,6 +726,7 @@ export default {
 		}
 	},
 	supprimerLien () {
+		this.panneauActivites = false
 		if (this.iframe.includes(this.etherpad)) {
 			const etherpadId = this.iframe.replace(this.etherpad + '/p/', '')
 			axios.post(this.hote + '/api/supprimer-etherpad', { padID: etherpadId, pad: this.pad.id, token: this.pad.token })

@@ -176,6 +176,12 @@ export default {
 			blocs: this.$pageContext.pageProps.blocs,
 			activite: this.$pageContext.pageProps.activite,
 			etherpad: import.meta.env.VITE_ETHERPAD,
+			digilang: import.meta.env.VITE_DIGILANG_URL ? import.meta.env.VITE_DIGILANG_URL.replace(/\/+$/, '') : '',
+			panneauActivites: false,
+			chargementActivites: false,
+			erreurActivites: '',
+			activitesDigilang: [],
+			rechercheActivite: '',
 			pixabayApi: import.meta.env.VITE_PIXABAY_API_KEY,
 			limite: import.meta.env.VITE_UPLOAD_LIMIT ? parseFloat(import.meta.env.VITE_UPLOAD_LIMIT) : 20,
 			limiteColonnes: parseInt(import.meta.env.VITE_COLUMN_LIMIT, 10) || 50,
@@ -188,6 +194,11 @@ export default {
 		}
 	},
 	computed: {
+		activitesFiltrees () {
+			const recherche = this.rechercheActivite.trim().toLowerCase()
+			if (recherche === '') return this.activitesDigilang
+			return this.activitesDigilang.filter((activite) => (activite.title + ' ' + activite.tool).toLowerCase().includes(recherche))
+		},
 		admin () {
 			return ((this.statut === 'utilisateur' && ((this.pad.hasOwnProperty('identifiant') && this.pad.identifiant === this.identifiant) || (this.pad.hasOwnProperty('admins') && this.pad.admins.includes(this.identifiant)))) || (this.statut === 'auteur' && this.pad.hasOwnProperty('identifiant') && this.pad.identifiant === this.identifiant && this.pad.hasOwnProperty('id') && this.pads.includes(parseInt(this.pad.id, 10))))
 		},
