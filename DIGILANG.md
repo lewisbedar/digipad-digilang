@@ -27,6 +27,9 @@ Ce dépôt est une copie de [Digipad](https://codeberg.org/ladigitale/digipad), 
   `insererActiviteDigilang` de `pages/p/pad.js`, textes `insererActiviteDigilang`… dans `renderer/lang/*.json`). Variable `VITE_DIGILANG_URL` (sans elle, pas de bouton) ;
   `server/routes.js` ajoute cette origine à `connect-src`.
 
+- **Version pour DigiLang** : `GET /version` rend `{"version": "…"}` (celle de `package.json`), sans session ni cookie
+  (`server/routes.js`). Le poste de commandement de DigiLang la lit pour ses mises à jour des logiciels.
+
 ## Mettre à jour Digipad
 
 ```

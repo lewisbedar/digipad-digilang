@@ -1,3 +1,4 @@
+import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import express from 'express'
@@ -241,6 +242,13 @@ export default async function initialiserRoutes ({
 		const sirv = (await import('sirv')).default
 		app.use(sirv(`${root}/dist/client`))
 	}
+
+	// DigiLang : la version de Digipad en place, lue par le poste de commandement (avant la session : aucun cookie créé).
+	const versionDigipad = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version
+	app.get('/version', (req, res) => {
+		res.set('Cache-Control', 'no-store')
+		res.json({ version: versionDigipad })
+	})
 
 	app.use(express.json({ limit: '10mb' }))
 	app.use(sessionMiddleware)
